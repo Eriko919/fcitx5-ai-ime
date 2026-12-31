@@ -19,6 +19,7 @@ import android.text.style.UnderlineSpan
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
@@ -550,7 +551,10 @@ class GboardTranslateBarComponent :
                     )
                 }
             }
-            alternativesRow.addView(undoChip, LinearLayout.LayoutParams(wrapContent, context.dp(28)))
+            alternativesRow.addView(
+                undoChip,
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, context.dp(28))
+            )
         }
 
         alternatives.forEach { alt ->
@@ -562,9 +566,12 @@ class GboardTranslateBarComponent :
                     Toast.makeText(context, "已切换为「${alt.label}」语气", Toast.LENGTH_SHORT).show()
                 }
             }
-            alternativesRow.addView(pill, LinearLayout.LayoutParams(wrapContent, context.dp(28)).apply {
-                marginStart = gap
-            })
+            alternativesRow.addView(
+                pill,
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, context.dp(28)).apply {
+                    marginStart = gap
+                }
+            )
         }
 
         alternativesScroll.visibility =
