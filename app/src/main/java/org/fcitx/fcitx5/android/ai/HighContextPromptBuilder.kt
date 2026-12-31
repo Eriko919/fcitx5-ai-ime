@@ -43,7 +43,7 @@ object HighContextPromptBuilder {
         appendLine()
         appendLine("【严格输出协议（用于实时流式上屏，严禁违反）】")
         appendLine("- 第一部分：直接输出最终最推荐的 1 条译文纯文本（严禁包含任何引号、前缀说明、Markdown 代码块或解释）。")
-        appendLine("- 第二部分：换行输出分隔符 `$ALT_DELIMITER`，随后换行提供 2 条不同礼貌度或表达侧重的备选译文，每行严格按 `[2~4字标签] 译文` 格式输出。")
+        appendLine("- 第二部分：换行输出分隔符 `$ALT_DELIMITER`，随后换行提供 2 条与第一部分主译文有明显礼貌度或措辞差异的备选译文（严禁重复主译文），每行严格按 `[2~4字标签] 译文` 格式输出。")
         if (targetLanguage == TargetLanguage.JAPANESE) {
             appendLine("输出示例：")
             appendLine("恐れ入りますが、明日の午後は15時に変更していただけますでしょうか。")
@@ -91,23 +91,30 @@ object HighContextPromptBuilder {
         append("</source_to_translate>")
     }
 
-    fun parseAlternatives(rawAltSection: String): List<ToneAlternative> {
+    fun parseAlternatives(rawAltSection: String, primaryText: String = ""): List<ToneAlternative> {
         if (rawAltSection.isBlank()) return emptyList()
         val regex = Regex("""^\[([^\]]{1,10})]\s*(.+)$""")
+        val normalizedPrimary = primaryText.trim()
         return rawAltSection.lineSequence()
             .map { it.trim() }
             .filter { it.isNotEmpty() }
             .mapNotNull { line ->
                 val match = regex.find(line)
                 if (match != null) {
-                    ToneAlternative(
-                        label = match.groupValues[1].trim(),
-                        text = match.groupValues[2].trim()
-                    )
+                    val altText = match.groupValues[2].trim()
+                    if (normalizedPrimary.isNotEmpty() && altText == normalizedPrimary) {
+                        null
+                    } else {
+                        ToneAlternative(
+                            label = match.groupValues[1].trim(),
+                            text = altText
+                        )
+                    }
                 } else {
                     null
                 }
             }
+            .distinctBy { it.text }
             .take(3)
             .toList()
     }

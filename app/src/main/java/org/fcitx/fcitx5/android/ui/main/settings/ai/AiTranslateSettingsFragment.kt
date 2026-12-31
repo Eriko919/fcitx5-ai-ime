@@ -46,14 +46,14 @@ class AiTranslateSettingsFragment : PaddingPreferenceFragment() {
 
     private val presets = listOf(
         ApiProviderPreset(
-            "Google Gemini 2.5 Flash-Lite (极速超省钱 · 1刀约4万句 · 支持视觉)",
+            "Google Gemini 3.5 Flash-Lite (强烈推荐 · 1.7秒极速 · 1刀逾万句 · 支持视觉)",
             "https://generativelanguage.googleapis.com/v1beta/openai",
-            "gemini-2.5-flash-lite"
+            "gemini-3.5-flash-lite"
         ),
         ApiProviderPreset(
-            "Google Gemini 2.5 Flash (高语境均衡 · 已自动关思考省流 · 支持视觉)",
+            "Google Gemini Flash-Lite Latest (自动跟随最新轻量版 · 支持视觉)",
             "https://generativelanguage.googleapis.com/v1beta/openai",
-            "gemini-2.5-flash"
+            "gemini-flash-lite-latest"
         ),
         ApiProviderPreset(
             "OpenAI 官方 (支持视觉读屏)",

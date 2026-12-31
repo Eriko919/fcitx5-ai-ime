@@ -79,9 +79,9 @@ object OpenAiCompatibleClient {
                 put("stream", true)
                 put("temperature", 0.35)
                 put("max_tokens", 320)
-                // Cost & latency optimization: disable Gemini 2.5 hidden thinking tokens (~85% cheaper & 3x faster TTFT)
+                // Cost & latency optimization: disable hidden thinking tokens on all Gemini models (~85% cheaper & 3x-8x faster)
                 if (endpoint.contains("generativelanguage.googleapis.com") &&
-                    model.startsWith("gemini-2.5")
+                    model.startsWith("gemini-")
                 ) {
                     put("reasoning_effort", "none")
                 }
@@ -197,7 +197,7 @@ object OpenAiCompatibleClient {
                 if (delimIdx >= 0) {
                     primaryText = resolvedRaw.substring(0, delimIdx).trim()
                     val altPart = resolvedRaw.substring(delimIdx + delimiter.length)
-                    alternatives = HighContextPromptBuilder.parseAlternatives(altPart)
+                    alternatives = HighContextPromptBuilder.parseAlternatives(altPart, primaryText)
                 } else {
                     primaryText = resolvedRaw.trim()
                     alternatives = emptyList()
@@ -226,7 +226,7 @@ object OpenAiCompatibleClient {
                 put("model", AiSecureConfig.modelName)
                 put("max_tokens", 24)
                 if (endpoint.contains("generativelanguage.googleapis.com") &&
-                    AiSecureConfig.modelName.startsWith("gemini-2.5")
+                    AiSecureConfig.modelName.startsWith("gemini-")
                 ) {
                     put("reasoning_effort", "none")
                 }

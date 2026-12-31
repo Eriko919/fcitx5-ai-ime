@@ -94,7 +94,9 @@ class AiTranslationUnitTest {
 
         val full = acc.toString()
         val alts = HighContextPromptBuilder.parseAlternatives(
-            full.substring(full.indexOf(delimiter) + delimiter.length)
+            "[重复测试] 恐れ入りますが、明日の午後は15時に変更可能でしょうか。\n" +
+                full.substring(full.indexOf(delimiter) + delimiter.length),
+            primaryText = emitted.last()
         )
         assertEquals(2, alts.size)
         assertEquals("礼貌丁宁", alts[0].label)

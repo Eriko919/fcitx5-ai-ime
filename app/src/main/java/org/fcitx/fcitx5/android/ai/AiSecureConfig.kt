@@ -38,13 +38,13 @@ object AiSecureConfig {
     }
 
     var baseUrl: String
-        get() = prefs.getString("base_url", "https://api.openai.com/v1")?.trim()
-            .takeUnless { it.isNullOrEmpty() } ?: "https://api.openai.com/v1"
+        get() = prefs.getString("base_url", "https://generativelanguage.googleapis.com/v1beta/openai")?.trim()
+            .takeUnless { it.isNullOrEmpty() } ?: "https://generativelanguage.googleapis.com/v1beta/openai"
         set(value) = prefs.edit { putString("base_url", value.trim()) }
 
     var modelName: String
-        get() = prefs.getString("model_name", "gpt-4o-mini")?.trim()
-            .takeUnless { it.isNullOrEmpty() } ?: "gpt-4o-mini"
+        get() = prefs.getString("model_name", "gemini-3.5-flash-lite")?.trim()
+            .takeUnless { it.isNullOrEmpty() } ?: "gemini-3.5-flash-lite"
         set(value) = prefs.edit { putString("model_name", value.trim()) }
 
     var apiKey: String

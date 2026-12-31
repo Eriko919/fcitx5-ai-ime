@@ -288,11 +288,13 @@ class ContextAccessibilityService : AccessibilityService() {
                 rawBitmap.width,
                 safeBottom - safeTop
             )
-            val maxTargetWidth = 540
-            val scaled = if (cropped.width > maxTargetWidth) {
-                val ratio = maxTargetWidth.toFloat() / cropped.width
+            val maxTargetDim = 384
+            val maxSide = maxOf(cropped.width, cropped.height)
+            val scaled = if (maxSide > maxTargetDim) {
+                val ratio = maxTargetDim.toFloat() / maxSide
+                val targetW = (cropped.width * ratio).toInt().coerceAtLeast(32)
                 val targetH = (cropped.height * ratio).toInt().coerceAtLeast(32)
-                Bitmap.createScaledBitmap(cropped, maxTargetWidth, targetH, true)
+                Bitmap.createScaledBitmap(cropped, targetW, targetH, true)
             } else {
                 cropped
             }
