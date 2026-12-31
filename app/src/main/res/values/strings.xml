@@ -321,4 +321,7 @@
     <string name="keyboard_height_percent_base">Keyboard height percent base</string>
     <string name="display_metrics">Display metrics (Resources.getDisplayMetrics)</string>
     <string name="real_size">Real size (Display.getRealSize)</string>
+    <string name="ai_translate_title">AI Contextual Translation</string>
+    <string name="ai_accessibility_service_label">Fcitx5 AI Screen Context Reader</string>
+    <string name="ai_accessibility_service_desc">Reads visible chat bubbles on demand ONLY when you open the AI translation strip, enabling accurate Japanese honorifics, pronouns, and contextual translation. Zero background polling; automatically disabled on password fields.</string>
 </resources>

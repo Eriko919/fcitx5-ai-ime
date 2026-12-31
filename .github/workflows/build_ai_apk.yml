@@ -1,0 +1,70 @@
+name: Build AI Contextual IME APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      abi:
+        description: "Target ABI (arm64-v8a or arm64-v8a,armeabi-v7a,x86_64)"
+        required: false
+        default: "arm64-v8a"
+  push:
+    branches:
+      - main
+      - master
+
+permissions:
+  contents: write
+
+jobs:
+  build_apk:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository with submodules
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          submodules: recursive
+
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y extra-cmake-modules gettext
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Setup Android SDK & CMake
+        uses: android-actions/setup-android@v4
+        with:
+          packages: cmake;3.31.6
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Assemble Installable Debug APK
+        run: |
+          ABI="${{ github.event.inputs.abi || 'arm64-v8a' }}"
+          ./gradlew :app:assembleDebug -PbuildABI="$ABI"
+
+      - name: Upload APK to Actions Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: fcitx5-ai-ime-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+
+      - name: Publish Direct-Download APK to GitHub Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          APK_FILE=$(ls app/build/outputs/apk/debug/*.apk | head -n 1)
+          echo "Publishing $APK_FILE to release v0.1.3-ai"
+          if gh release view v0.1.3-ai >/dev/null 2>&1; then
+            gh release upload v0.1.3-ai "$APK_FILE" --clobber
+          else
+            gh release create v0.1.3-ai "$APK_FILE" \
+              --title "Fcitx5 AI Contextual IME (Gboard-Style Build)" \
+              --notes "基于 fcitx5-android 二次开发的类 Gboard 语境感知 AI 翻译输入法（支持日语高语境敬语辨析、无障碍聊天气泡感知与 API 30 半屏视觉多模态兜底）。直接下载下方 .apk 文件即可在 Android 手机安装使用。"
+          fi

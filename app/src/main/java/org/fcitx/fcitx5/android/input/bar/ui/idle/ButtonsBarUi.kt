@@ -28,6 +28,10 @@ class ButtonsBarUi(override val ctx: Context, private val theme: Theme) : Ui {
         root.addView(it, FlexboxLayout.LayoutParams(size, size))
     }
 
+    val aiTranslateButton = toolButton(R.drawable.ic_baseline_auto_awesome_24).apply {
+        contentDescription = ctx.getString(R.string.ai_translate_title)
+    }
+
     val undoButton = toolButton(R.drawable.ic_baseline_undo_24).apply {
         contentDescription = ctx.getString(R.string.undo)
     }

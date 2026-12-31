@@ -85,6 +85,11 @@ class MainFragment : PaddingPreferenceFragment() {
             }
             addCategory("Android") {
                 addDestinationPreference(
+                    R.string.ai_translate_title,
+                    R.drawable.ic_baseline_auto_awesome_24,
+                    SettingsRoute.AiTranslate
+                )
+                addDestinationPreference(
                     R.string.theme,
                     R.drawable.ic_baseline_palette_24,
                     SettingsRoute.Theme

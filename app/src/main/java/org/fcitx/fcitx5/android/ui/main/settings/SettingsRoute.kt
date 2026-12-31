@@ -25,6 +25,7 @@ import org.fcitx.fcitx5.android.ui.main.MainFragment
 import org.fcitx.fcitx5.android.ui.main.PluginFragment
 import org.fcitx.fcitx5.android.ui.main.settings.addon.AddonConfigFragment
 import org.fcitx.fcitx5.android.ui.main.settings.addon.AddonListFragment
+import org.fcitx.fcitx5.android.ui.main.settings.ai.AiTranslateSettingsFragment
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.AdvancedSettingsFragment
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.CandidatesSettingsFragment
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.ClipboardSettingsFragment
@@ -64,6 +65,9 @@ sealed class SettingsRoute : Parcelable {
     data class AddonConfig(val name: String, val uniqueName: String) : SettingsRoute()
 
     /* ========== Android ========== */
+
+    @Serializable
+    data object AiTranslate : SettingsRoute()
 
     @Serializable
     data object Theme : SettingsRoute()
@@ -204,6 +208,9 @@ sealed class SettingsRoute : Parcelable {
 
             /* ========== Android ========== */
 
+            fragment<AiTranslateSettingsFragment, AiTranslate> {
+                label = ctx.getString(R.string.ai_translate_title)
+            }
             fragment<ThemeFragment, Theme> {
                 label = ctx.getString(R.string.theme)
             }

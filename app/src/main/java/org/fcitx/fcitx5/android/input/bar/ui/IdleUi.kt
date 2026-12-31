@@ -77,7 +77,21 @@ class IdleUi(
 
     val hideKeyboardButton = ToolButton(ctx, R.drawable.ic_baseline_arrow_drop_down_24, theme)
 
-    val emptyBar = Space(ctx)
+    val quickAiTranslateButton = ToolButton(ctx, R.drawable.ic_baseline_auto_awesome_24, theme).apply {
+        contentDescription = ctx.getString(R.string.ai_translate_title)
+    }
+
+    val emptyBar = frameLayout {
+        val size = dp(KawaiiBarComponent.HEIGHT)
+        add(
+            quickAiTranslateButton,
+            android.widget.FrameLayout.LayoutParams(
+                size,
+                size,
+                Gravity.START or Gravity.CENTER_VERTICAL
+            )
+        )
+    }
 
     val buttonsUi = ButtonsBarUi(ctx, theme)
 

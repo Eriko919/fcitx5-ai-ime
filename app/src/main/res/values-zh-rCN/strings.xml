@@ -321,4 +321,7 @@
     <string name="keyboard_height_percent_base">键盘高度百分比</string>
     <string name="display_metrics">显示指标 (Resources.getDisplayMetrics)</string>
     <string name="real_size">真实尺寸 (Display.getRealSize)</string>
+    <string name="ai_translate_title">AI 语境翻译</string>
+    <string name="ai_accessibility_service_label">小企鹅 AI 按需屏幕语境识别</string>
+    <string name="ai_accessibility_service_desc">仅在您展开键盘 AI 翻译栏时按需读取当前屏幕的聊天气泡上下文，用于精准判断日语敬语/简体、人称省略与对话语脉。平时打字零后台监听，遇到密码框与支付应用自动熔断。</string>
 </resources>
