@@ -288,7 +288,7 @@ class ContextAccessibilityService : AccessibilityService() {
                 rawBitmap.width,
                 safeBottom - safeTop
             )
-            val maxTargetWidth = 720
+            val maxTargetWidth = 540
             val scaled = if (cropped.width > maxTargetWidth) {
                 val ratio = maxTargetWidth.toFloat() / cropped.width
                 val targetH = (cropped.height * ratio).toInt().coerceAtLeast(32)
@@ -304,7 +304,7 @@ class ContextAccessibilityService : AccessibilityService() {
             } else {
                 Bitmap.CompressFormat.WEBP
             }
-            scaled.compress(format, 68, baos)
+            scaled.compress(format, 60, baos)
             if (scaled !== cropped) scaled.recycle()
             if (cropped !== rawBitmap) cropped.recycle()
             Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP)

@@ -67,8 +67,8 @@ object HighContextPromptBuilder {
             }
             if (snapshot.messages.isNotEmpty()) {
                 appendLine("屏幕可见上下文（由上至下）:")
-                snapshot.messages.forEach { msg ->
-                    appendLine("[${msg.role.promptTag}]: ${maskSensitivePii(msg.text)}")
+                snapshot.messages.takeLast(6).forEach { msg ->
+                    appendLine("[${msg.role.promptTag}]: ${maskSensitivePii(msg.text.take(140))}")
                 }
             }
             appendLine("</screen_context>")

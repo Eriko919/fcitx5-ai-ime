@@ -7,6 +7,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
@@ -76,6 +78,13 @@ object OpenAiCompatibleClient {
                 put("model", model)
                 put("stream", true)
                 put("temperature", 0.35)
+                put("max_tokens", 320)
+                // Cost & latency optimization: disable Gemini 2.5 hidden thinking tokens (~85% cheaper & 3x faster TTFT)
+                if (endpoint.contains("generativelanguage.googleapis.com") &&
+                    model.startsWith("gemini-2.5")
+                ) {
+                    put("reasoning_effort", "none")
+                }
                 put("messages", buildJsonArray {
                     addJsonObject {
                         put("role", "system")
@@ -127,9 +136,8 @@ object OpenAiCompatibleClient {
                 if (code !in 200..299) {
                     val errBody = (conn.errorStream ?: conn.inputStream)?.bufferedReader()
                         ?.use { it.readText() }
-                        ?.take(240)
                         .orEmpty()
-                    error("API 请求失败 (HTTP $code): $errBody")
+                    error("API 请求失败 (HTTP $code): ${extractApiErrorMessage(errBody)}")
                 }
 
                 val fullAccumulated = StringBuilder()
@@ -217,6 +225,11 @@ object OpenAiCompatibleClient {
             val body = buildJsonObject {
                 put("model", AiSecureConfig.modelName)
                 put("max_tokens", 24)
+                if (endpoint.contains("generativelanguage.googleapis.com") &&
+                    AiSecureConfig.modelName.startsWith("gemini-2.5")
+                ) {
+                    put("reasoning_effort", "none")
+                }
                 put("messages", buildJsonArray {
                     addJsonObject {
                         put("role", "user")
@@ -239,7 +252,7 @@ object OpenAiCompatibleClient {
                 val resp = (if (code in 200..299) conn.inputStream else conn.errorStream)
                     ?.bufferedReader()?.use { it.readText() }.orEmpty()
                 if (code !in 200..299) {
-                    error("HTTP $code: ${resp.take(180)}")
+                    error("HTTP $code: ${extractApiErrorMessage(resp)}")
                 }
                 val root = json.parseToJsonElement(resp).jsonObject
                 val content = root["choices"]?.jsonArray?.firstOrNull()
@@ -261,7 +274,7 @@ object OpenAiCompatibleClient {
         null
     }
 
-    private fun safePrefixLengthWithoutPartialDelimiter(text: String, delimiter: String): Int {
+    internal fun safePrefixLengthWithoutPartialDelimiter(text: String, delimiter: String): Int {
         val checkVariants = listOf("\n$delimiter", delimiter)
         for (variant in checkVariants) {
             for (len in (variant.length - 1) downTo 1) {
@@ -271,5 +284,23 @@ object OpenAiCompatibleClient {
             }
         }
         return text.length
+    }
+
+    internal fun extractApiErrorMessage(rawBody: String): String {
+        val trimmed = rawBody.trim()
+        if (trimmed.isEmpty()) return "空响应"
+        return try {
+            val elem = json.parseToJsonElement(trimmed)
+            val errObj = when (elem) {
+                // Google AI Studio OpenAI-compat endpoint returns array: [{"error": {...}}]
+                is JsonArray -> elem.firstOrNull()?.jsonObject?.get("error")?.jsonObject
+                is JsonObject -> elem["error"]?.jsonObject
+                else -> null
+            }
+            errObj?.get("message")?.jsonPrimitive?.contentOrNull?.trim()
+                ?: trimmed.take(200)
+        } catch (_: Exception) {
+            trimmed.take(200)
+        }
     }
 }
