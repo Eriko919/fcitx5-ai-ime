@@ -68,3 +68,4 @@ jobs:
               --title "Fcitx5 AI Contextual IME (Gboard-Style Build)" \
               --notes "基于 fcitx5-android 二次开发的类 Gboard 语境感知 AI 翻译输入法（支持日语高语境敬语辨析、无障碍聊天气泡感知与 API 30 半屏视觉多模态兜底）。直接下载下方 .apk 文件即可在 Android 手机安装使用。"
           fi
+
