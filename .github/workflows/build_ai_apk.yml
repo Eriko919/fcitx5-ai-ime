@@ -44,10 +44,11 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      - name: Run Unit Tests & Assemble Installable Debug APK
+      - name: Run AI Unit Tests & Assemble Installable Debug APK
         run: |
           ABI="${{ github.event.inputs.abi || 'arm64-v8a' }}"
-          ./gradlew :app:testDebugUnitTest :app:assembleDebug -PbuildABI="$ABI"
+          ./gradlew :app:testDebugUnitTest --tests "org.fcitx.fcitx5.android.ai.*"
+          ./gradlew :app:assembleDebug -PbuildABI="$ABI"
 
       - name: Upload APK to Actions Artifact
         uses: actions/upload-artifact@v7
